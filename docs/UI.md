@@ -50,10 +50,10 @@ do not log out, log in, change profiles, or connect.
 
 The page mirrors GL.iNet's own provider pages in **VPN Client Profile**: a
 provider header (status, last server-list update, installed version and a VPN
-Dashboard link), an **Update Servers** button, the server table and a footer
+Dashboard link), a **Select Locations** button, the server table and a footer
 with the connection actions.
 
-**Update Servers** opens the native drawer. It first lists only countries, with
+**Select Locations** opens the native drawer. It first lists only countries, with
 USA first and the rest sorted by their displayed English names rather than
 codes. Choose a country to load its cities and tick one or more cities; picks
 are kept while browsing other countries. **Apply** lists every server of the

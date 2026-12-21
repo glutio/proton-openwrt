@@ -27,7 +27,7 @@ connection: plain HTTP does not encrypt the password, even on a LAN.
 
 ## Connect
 
-Click **Update Servers**, pick a country and one or more cities, then
+Click **Select Locations**, pick a country and one or more cities, then
 **Apply** to list their servers, least loaded first. Select a server and click
 **Connect / switch**, or use **Start** in its row menu. Only the server you
 connect to registers a WireGuard key on your Proton account. The page reopens

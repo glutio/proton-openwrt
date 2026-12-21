@@ -497,7 +497,7 @@
                         props: { disabled: this.busy || this.updating },
                         attrs: { "data-testid": "select-servers" },
                         on: { click: this.openDrawer }
-                    }, "Update Servers"),
+                    }, "Select Locations"),
                     h("span", { class: "proton-location", attrs: { "data-testid": "location" } },
                         this.servers.length + " servers")
                 ]),
