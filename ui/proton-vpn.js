@@ -141,10 +141,19 @@
             }
         },
         watch: {
-            isConnected: function (now) { if (now && this.notice.indexOf("Connection requested") === 0) this.notice = ""; }
+            isConnected: function (now) { if (now && this.notice.indexOf("Connection requested") === 0) this.notice = ""; },
+            listed: function () { this.saveView(); },
+            server: function () { this.saveView(); }
         },
         mounted: async function () {
             this.alive = true;
+            try { // last applied locations and selection, kept in this browser
+                var saved = JSON.parse(window.localStorage.getItem("proton-vpn-view")) || {};
+                this.listed = (Array.isArray(saved.picks) ? saved.picks : []).filter(function (p) {
+                    return p && typeof p.country === "string" && typeof p.city === "string";
+                }).map(function (p) { return { country: p.country, city: p.city, servers: Number(p.servers) || 0 }; });
+                this.server = typeof saved.server === "string" ? saved.server : "";
+            } catch (e) { this.listed = []; }
             await this.refresh();
             if (this.info.authenticated) await this.reload();
             this.poll();
@@ -154,6 +163,12 @@
             clearTimeout(this.timer);
         },
         methods: {
+            saveView: function () {
+                try {
+                    window.localStorage.setItem("proton-vpn-view",
+                        JSON.stringify({ picks: this.listed, server: this.server }));
+                } catch (e) { /* storage unavailable: start empty next time */ }
+            },
             nodeFeatures: function (server) {
                 var labels = [];
                 if (server.features & 1) labels.push("Secure Core");

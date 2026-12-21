@@ -5,10 +5,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "..", "ui", "proton-vpn.js"), "utf8");
 
-function component(rpc, delay) {
+function component(rpc, delay, storage = {}) {
     let state;
     const options = vm.runInNewContext(source, {
-        window: {confirm: () => true},
+        window: {confirm: () => true, localStorage: {
+            getItem: key => storage[key] ?? null,
+            setItem: (key, value) => { storage[key] = String(value); }
+        }},
         setTimeout: resolve => {
             delay(state);
             queueMicrotask(resolve);
@@ -18,6 +21,8 @@ function component(rpc, delay) {
     for (const name of Object.keys(options.computed)) {
         Object.defineProperty(state, name, {get: () => options.computed[name].call(state)});
     }
+    state.mount = options.mounted;
+    state.watchers = options.watch;
     return state;
 }
 // Values created inside the vm context have another realm's prototypes.
@@ -243,6 +248,28 @@ test("Apply lists every server of the picked cities and imports nothing", async 
     await state.applyDrawer();
     assert.equal(state.servers.length, 0);
     assert.equal(state.server, "");
+});
+
+test("opening the page lists the last applied cities and selection; signing out forgets them", async () => {
+    const storage = {"proton-vpn-view": JSON.stringify({
+        picks:[{country:"US",city:"Chicago",servers:2},{city:"no country"}], server:"US#2"})};
+    const calls = [];
+    const state = component(async (action, params) => {
+        if (action === "status") return {authenticated:true};
+        if (action === "countries") return {countries:[{country:"US",servers:2}]};
+        if (action === "logout") return {};
+        assert.equal(action, "servers");
+        calls.push(plain(params));
+        return {servers:[{name:"US#1",city:"Chicago",load:5},{name:"US#2",city:"Chicago",load:9}]};
+    }, noRetry, storage);
+    state.poll = () => {};
+    await state.mount.call(state);
+    assert.deepEqual(calls, [{country:"US",city:"Chicago"}]);
+    assert.equal(state.servers.length, 2);
+    assert.equal(state.server, "US#2");
+    await state.logout();
+    state.watchers.listed.call(state);
+    assert.deepEqual(JSON.parse(storage["proton-vpn-view"]), {picks:[],server:""});
 });
 
 test("a failed server request keeps the previous list", async () => {
