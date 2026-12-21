@@ -22,4 +22,17 @@ cp src/cli.lua src/gl_rpc.lua /usr/lib/proton-openwrt/
 cp src/bin/proton-openwrt /usr/lib/proton-openwrt/bin/
 chmod 755 /usr/lib/proton-openwrt/bin/proton-openwrt
 ln -s /usr/lib/proton-openwrt/bin/proton-openwrt /usr/bin/proton-openwrt
+# Firmware upgrades with "Keep settings" preserve these; missing paths are skipped.
+cat > /lib/upgrade/keep.d/proton-openwrt <<'EOF'
+/etc/proton-openwrt/
+/usr/lib/proton-openwrt/
+/usr/bin/proton-openwrt
+/usr/lib/oui-httpd/rpc/proton-vpn
+/usr/share/gl-validator.d/proton-vpn.lua
+/usr/share/oui/menu.d/proton-vpn.json
+/www/views/gl-sdk4-ui-proton-vpn.common.js
+/www/views/gl-sdk4-ui-proton-vpn.common.js.gz
+/lib/upgrade/keep.d/proton-openwrt
+EOF
+chmod 644 /lib/upgrade/keep.d/proton-openwrt
 echo "Installed. No GL.iNet network or VPN configuration was changed."

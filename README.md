@@ -1,6 +1,6 @@
 # Proton API client for GL-MT3000
 
-Small procedural Lua client tested on **GL-MT3000, firmware 4.11.0,
+Small procedural Lua client tested on **GL-MT3000, firmware 4.11.0 and 4.11.5,
 OpenWrt 21.02-SNAPSHOT, aarch64_cortex-a53**. It discovers servers using an
 authenticated Proton account, registers persistent WireGuard keys, and imports
 and selects profiles through GL.iNet's existing VPN APIs.

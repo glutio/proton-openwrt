@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- GL.iNet **GL-MT3000**, firmware **4.11.0** (OpenWrt 21.02, aarch64/musl).
+- GL.iNet **GL-MT3000**, firmware **4.11.0** or **4.11.5** (OpenWrt 21.02, aarch64/musl).
   Other models and firmware are untested; the Lua FFI code depends on this ABI.
 - Internet access and correct router time.
 - SSH access to the router (`ssh root@192.168.8.1`, admin password).
@@ -46,18 +46,20 @@ revokes the Proton session only; it does not disconnect.
 
 ```sh
 sh /usr/lib/proton-openwrt/remove-ui.sh
-rm -rf /usr/lib/proton-openwrt /usr/bin/proton-openwrt
+rm -rf /usr/lib/proton-openwrt /usr/bin/proton-openwrt /lib/upgrade/keep.d/proton-openwrt
 ```
 
 This leaves the active VPN and native profiles in place. To also delete the
 saved session and keys, sign out first, then `rm -rf /etc/proton-openwrt`.
 Registered WireGuard keys remain on your Proton account until removed there.
 
-## Reset and backups
+## Firmware upgrades, reset and backups
 
-A factory reset removes the add-on, session and keys; reinstall and sign in
-again. `/etc/proton-openwrt` contains tokens and private keys; protect any
-backup that includes it like a password, and never attach it to issues.
+A firmware upgrade with **Keep settings** keeps the add-on and your sign-in
+(listed in `/lib/upgrade/keep.d/proton-openwrt`). Without it, or after a
+factory reset, reinstall and sign in again. `/etc/proton-openwrt` contains
+tokens and private keys and is included in configuration backups; protect
+them like a password, and never attach them to issues.
 
 ## Manual install (offline or development)
 
