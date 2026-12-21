@@ -22,7 +22,7 @@ local store=require('proton.store')
 local state=store.open('/etc/proton-openwrt')
 store.lock(state)
 local cached=assert(store.read(state,'catalog.json'))
-cached.fetched_at=os.time()-301
+cached.fetched_at=os.time()-10801
 store.write(state,'catalog.json',cached)
 print('LOCKED:'..arg[1]);io.stdout:flush()
 local release=assert(io.open(arg[1]..'/release'));release:read('*l');release:close()

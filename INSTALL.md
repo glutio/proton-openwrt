@@ -73,7 +73,7 @@ updates. Exact dependency versions are in [dependencies.txt](docs/dependencies.t
 | `lua5.4`/`ffi`/`curl` check fails | Unsupported firmware; install only the missing package from GL.iNet's own feed (for example `lua-ffi-lua5.4` for missing FFI, or `curl` for the missing command), never generic OpenWrt feeds. |
 | Proton menu missing | Fully reload the admin panel. |
 | TLS or sign-in fails | Check router time and internet. Human verification (CAPTCHA) is not supported. |
-| "Multiple WireGuard tunnels exist" | Pick the tunnel in the dialog, or enter its ID under Advanced. |
+| "Multiple WireGuard/VPN tunnels exist" | Pick the tunnel in the dialog, or enter its ID under Advanced. |
 | "Another Proton operation is running" | Wait for it to finish; do not delete the lock file. |
 | Connected but traffic bypasses VPN | Check the tunnel's policy, DNS and kill switch in VPN Dashboard. |
 

@@ -120,7 +120,7 @@ local function tunnel(id)
         end
     end
     if not found and not id then
-        assert(#tunnels <= 1, "multiple WireGuard tunnels; specify the tunnel ID")
+        assert(#tunnels <= 1, "multiple VPN tunnels; specify the tunnel ID")
         found = tunnels[1]
     end
     return found

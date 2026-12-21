@@ -231,6 +231,7 @@ function M.error(err)
         { "FIDO2", "FIDO2-only authentication is not supported." },
         { "no eligible server", "The selected server is unavailable or not included in your plan." },
         { "multiple WireGuard", "Multiple WireGuard tunnels exist; enter the desired tunnel ID." },
+        { "multiple VPN tunnels", "Multiple VPN tunnels exist; enter the desired tunnel ID." },
         { "no matching WireGuard", "That VPN tunnel no longer exists; choose another tunnel." },
         { "restore the previous tunnel", "Proton already manages another tunnel. Start on that tunnel, or use Restore original VPN first." },
         { "tunnel creation was not confirmed", "GL.iNet did not confirm the new VPN tunnel; check the VPN Dashboard." },

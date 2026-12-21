@@ -384,6 +384,10 @@ test("failed native switch or restore retains recovery state and ambiguous tunne
     end
     fails(function() GL.connect(state) end, "multiple WireGuard")
     assert(not state.data["gl-restore.json"])
+    local ovpn = function(id) return {tunnel_id=id,enabled=false,via={type="openvpn"}} end
+    GL.call = function() return {tunnels={ovpn(1),ovpn(2)}} end
+    fails(function() GL.connect(state) end, "multiple VPN tunnels")
+    assert(not state.data["gl-restore.json"])
 end)
 
 test("native disconnect only disables the managed group and retains recovery and policies", function()

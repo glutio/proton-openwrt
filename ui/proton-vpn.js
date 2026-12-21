@@ -194,6 +194,7 @@
                     this.error = "";
                     this.notice = "";
                 }
+                var lookup = ["countries", "cities", "servers"].includes(action), looked = false;
                 try {
                     var response = await this.rpc(action, params);
                     var retries = 0;
@@ -205,6 +206,7 @@
                         if (!this.alive) return null;
                         response = await this.rpc(action, params);
                     }
+                    looked = lookup;
                     return response;
                 }
                 catch (e) {
@@ -216,7 +218,8 @@
                     if (updating) this.updating = false;
                     else {
                         this.notice = "";
-                        if (this.alive) await this.refresh();
+                        // Successful lookups don't change router state; the 5 s poll covers status.
+                        if (this.alive && !looked) await this.refresh();
                         this.busy = false;
                     }
                 }
@@ -337,9 +340,7 @@
             },
             isActiveServer: function (server) {
                 var c = this.info.connection;
-                var selected = this.info.selected;
-                return !!(this.info.managed && c && c.enabled
-                    && (c.name === "Proton " + server.name || selected && selected.name === server.name));
+                return !!(this.info.managed && c && c.enabled && c.name === "Proton " + server.name);
             },
             startServer: async function (server) {
                 this.server = server.name;
@@ -495,7 +496,7 @@
                     h("gl-dropdown", { key: "actionDrop", props: { trigger: "hover" } }, [
                         h("span", { slot: "label", class: "iconfont icon-setting btn-icon",
                             attrs: { "data-testid": "settings", role: "button", "aria-label": "Settings" } }),
-                        menuItem("Refresh server list", "icon-refresh", function () { self.refreshCatalog(true); },
+                        menuItem("Refresh server list", "icon-redo-alt", function () { self.refreshCatalog(true); },
                             this.updating, "countries"),
                         menuItem("Restore original VPN", "icon-reset", this.restore,
                             this.updating || !info.restore_available, "restore-menu", true),

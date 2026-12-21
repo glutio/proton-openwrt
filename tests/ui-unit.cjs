@@ -46,6 +46,16 @@ test("Connected text and readiness reject stale profile state during handoff", (
     assert.equal(text(), "Existing VPN: Proton US#1 (connected)");
 });
 
+test("only the connected Proton server is shown as active", () => {
+    const options = vm.runInNewContext(source, {window:{}});
+    const state = {info:{managed:true,selected:{name:"UK#2"},connection:{name:"Proton US#1",enabled:true}}};
+    const active = name => options.methods.isActiveServer.call(state, {name});
+    assert.equal(active("US#1"), true);
+    assert.equal(active("UK#2"), false, "A selection whose connect failed is not active.");
+    state.info.connection.enabled = false;
+    assert.equal(active("US#1"), false);
+});
+
 test("node capability labels decode official flags and ignore unknown or absent flags", () => {
     const options = vm.runInNewContext(source, {window:{}});
     const labels = features => options.methods.nodeFeatures({features});
@@ -200,8 +210,9 @@ test("lists emptied during refresh clear the selection when Lua returns an empty
 
 test("Apply lists every server of the picked cities and imports nothing", async () => {
     const calls = [];
+    let statuses = 0;
     const state = component(async (action, params) => {
-        if (action === "status") return {authenticated:true};
+        if (action === "status") { statuses++; return {authenticated:true}; }
         assert.equal(action, "servers");
         calls.push(plain(params));
         const count = params.city === "Chicago" ? 250 : 2;
@@ -214,6 +225,7 @@ test("Apply lists every server of the picked cities and imports nothing", async 
     state.toggleCity({city:"Toronto",servers:2});
     await state.applyDrawer();
     assert.deepEqual(calls, [{country:"US",city:"Chicago"},{country:"CA",city:"Toronto"}]);
+    assert.equal(statuses, 0, "Successful lookups leave status to the poll.");
     assert.equal(state.servers.length, 252);
     assert.equal(state.servers[251].country, "CA");
     assert.equal(state.showDrawer, false);
@@ -250,7 +262,7 @@ test("a failed server request keeps the previous list", async () => {
 test("an ambiguous tunnel opens the tunnel picker, whose choice is sent with the retry", async () => {
     const web = fs.readFileSync(path.join(__dirname, "..", "src", "lib", "proton", "web.lua"), "utf8");
     for (const message of ["Multiple WireGuard tunnels exist; enter the desired tunnel ID.",
-        "That VPN tunnel no longer exists; choose another tunnel."]) {
+        "Multiple VPN tunnels exist; enter the desired tunnel ID.", "That VPN tunnel no longer exists; choose another tunnel."]) {
         assert(web.includes(message), "The page matches this backend message.");
         const sent = [];
         const state = component(async (action, params) => {
@@ -303,14 +315,15 @@ test("a finished request does not start server discovery after leaving the page"
 
 test("mutations and ordinary discovery errors are never retried", async () => {
     for (const action of ["connect", "disconnect", "restore", "login", "logout", "countries", "cities", "servers", "refresh_catalog"]) {
-        let attempts = 0;
+        let attempts = 0, statuses = 0;
         const state = component(async method => {
-            if (method === "status") return {};
+            if (method === "status") { statuses++; return {}; }
             attempts++;
             throw new Error("operation failed");
         }, noRetry);
         assert.equal(await state.perform(action, {}), null);
         assert.equal(attempts, 1);
+        assert.equal(statuses, action === "refresh_catalog" ? 0 : 1, "Failures refresh status, e.g. after logout elsewhere.");
         assert.equal(action === "refresh_catalog" ? state.catalogError : state.error, "operation failed");
     }
 });
