@@ -333,6 +333,29 @@ test("native prepare imports once, verifies readback and never starts a tunnel",
     assert(adds == 1)
 end)
 
+test("native prepare adopts an existing Proton CLI group whose record was lost", function()
+    local state = memory()
+    local selected = Servers.eligible({logical("US#1")}, 0)[1]
+    state.data["selected.json"] = selected
+    state.data["native-profiles.json"] = { [selected.name] = {
+        server=selected.name,peer=selected.peers[1],keys=crypto.keypair(string.rep("N",32)),
+        features={Bouncing="1"},certificate={ExpirationTime=os.time()+3600},
+    } }
+    Client.discover = function() return {selected} end
+    local peers = {{peer_id=9,name="Proton US#7"}}
+    GL.call = function(_, method, params)
+        if method == "get_group_list" then return {groups={{group_id=42,group_name="Proton CLI"}}}
+        elseif method == "get_config_list" then assert(params.group_id==42); return {peers=peers}
+        elseif method == "add_config" then
+            assert(params.group_id==42)
+            params.peer_id = 56; peers[#peers+1] = params
+            return {}
+        else error("unexpected native method "..method) end
+    end
+    assert(GL.prepare(state).peer_id == 56 and #peers == 2)
+    assert(state.data["glinet.json"].group_id == 42)
+end)
+
 test("native connect switches only profile references and restores the original failover list", function()
     local state = memory()
     local current = {

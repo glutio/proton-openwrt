@@ -69,13 +69,16 @@ function M.prepare(state)
     local p = profile.native(state, selected)
     local saved = store.read(state, "glinet.json") or { peers = {} }
     if not saved.group_id then
-        local groups = M.call("wg-client", "get_group_list").groups
-        for _, group in ipairs(groups) do
-            assert(group.group_name ~= "Proton CLI", "unmanaged Proton CLI group already exists")
+        -- Adopt our group if its record was lost (firmware upgrade, reinstall); profiles are only ever added.
+        local function find()
+            for _, group in ipairs(M.call("wg-client", "get_group_list").groups) do
+                if group.group_name == "Proton CLI" then saved.group_id = group.group_id end
+            end
         end
-        M.call("wg-client", "add_group", { group_name = "Proton CLI" })
-        for _, group in ipairs(M.call("wg-client", "get_group_list").groups) do
-            if group.group_name == "Proton CLI" then saved.group_id = group.group_id end
+        find()
+        if not saved.group_id then
+            M.call("wg-client", "add_group", { group_name = "Proton CLI" })
+            find()
         end
         assert(saved.group_id, "native group creation was not confirmed")
         store.write(state, "glinet.json", saved)
